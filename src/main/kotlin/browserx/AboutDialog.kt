@@ -7,6 +7,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.IconLoader
 import com.intellij.ui.components.ActionLink
+import com.intellij.util.IconUtil
 import com.intellij.util.ui.JBUI
 import java.awt.*
 import java.awt.geom.RoundRectangle2D
@@ -45,7 +46,7 @@ class AboutDialog(project: Project?) : DialogWrapper(project) {
 
     private class Card(private val version: String) : JComponent() {
         private val logo = IconLoader.getIcon("/icons/logo.svg", AboutDialog::class.java)
-        init { preferredSize = JBUI.size(480, 300) }
+        init { preferredSize = JBUI.size(480, 340) }
 
         override fun paintComponent(g0: Graphics) {
             val g = g0.create() as Graphics2D
@@ -78,10 +79,11 @@ class AboutDialog(project: Project?) : DialogWrapper(project) {
             g.drawString(readout, w - m - g.fontMetrics.stringWidth(readout), m + c + (14 * s).toInt())
 
             val x0 = (40 * s).toInt()
-            logo.paintIcon(this, g, x0, (40 * s).toInt())
+            val big = IconUtil.scale(logo, this, 1.5f)
+            big.paintIcon(this, g, x0, (40 * s).toInt())
 
             // wordmark: Browser + signal X
-            var y = (40 * s + 40 * s + 52 * s).toInt()
+            var y = (40 * s).toInt() + big.iconHeight + (48 * s).toInt()
             g.font = Font(Font.SANS_SERIF, Font.BOLD, (38 * s).toInt())
             g.color = PAPER
             g.drawString("Browser", x0, y)
@@ -93,8 +95,8 @@ class AboutDialog(project: Project?) : DialogWrapper(project) {
             g.color = Color(0xB8BBC2)
             g.drawString("A browser that lives where you code.", x0, y)
 
-            // signature
-            y += (46 * s).toInt()
+            // signature, anchored to the bottom crop marks
+            y = h - m - (22 * s).toInt()
             g.color = SIGNAL
             g.fillRect(x0, y - (5 * s).toInt(), (22 * s).toInt(), (2 * s).toInt())
             g.font = Font(Font.SERIF, Font.ITALIC, (22 * s).toInt())
