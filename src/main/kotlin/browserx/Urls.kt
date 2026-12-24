@@ -34,9 +34,9 @@ data class Viewport(val w: Int, val h: Int) {
 }
 
 val PRESETS = listOf(
-    "POS 1024 × 768" to Viewport(1024, 768),
-    "POS 1280 × 800" to Viewport(1280, 800),
-    "POS 1366 × 768" to Viewport(1366, 768),
+    "Small display 1024 × 768" to Viewport(1024, 768),
+    "Laptop 1280 × 800" to Viewport(1280, 800),
+    "HD 1366 × 768" to Viewport(1366, 768),
     "Full HD 1920 × 1080" to Viewport(1920, 1080),
     "Tablet 768 × 1024" to Viewport(768, 1024),
     "Phone 390 × 844" to Viewport(390, 844),
