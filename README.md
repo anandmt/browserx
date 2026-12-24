@@ -3,7 +3,7 @@
 IntelliJ plugin: embedded Chromium (JCEF) browser tool window for previewing local web apps.
 
 - Tabs: new / close / pin / reopen closed (Ctrl+Alt+Shift+T), `target=_blank` opens new tab, persisted per project
-- Back / forward / reload / home, address bar (URL or search), zoom, find in page, DevTools (separate window), console panel, mobile viewport (390×844), open in system browser
+- Back / forward / reload / home, address bar (URL or search), zoom, find in page, DevTools (separate window), console panel, screen-size emulation (POS / tablet / phone presets or custom W×H, scaled to fit the panel, rotate), open in system browser
 - Reload on save (folder + extensions configurable), timer refresh
 - Run configuration starts → tool window opens; first `http://localhost:<port>` printed by the process is loaded (retries up to 60s while server boots)
 
@@ -47,7 +47,9 @@ First run downloads a lot (5–10 min). A second IntelliJ window opens; this is 
 | 🔍 Find, type `Hello`, Enter | Text highlighted |
 | Console button | Shows `hi from page` |
 | DevTools button | Chrome DevTools window |
-| Phone button | Page shrinks to 390×844 |
+| Screen Size button → `POS 1366 × 768` | Whole 1366×768 screen fits the panel (scaled), no horizontal cut-off; size + % shown above it |
+| Rotate button | Width and height swap |
+| Screen Size → Custom…, type `1280x800` | Custom size; remembered per project |
 | Settings → Tools → BrowserX → "Refresh every 5 s" | Page reloads on a timer |
 | Close sandbox IDE, `./gradlew runIde` again | Tabs restored |
 

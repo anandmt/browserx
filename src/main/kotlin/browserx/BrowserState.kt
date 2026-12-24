@@ -27,6 +27,7 @@ class BrowserState : SimplePersistentStateComponent<BrowserState.S>(S()) {
         var timerSeconds by property(10)
         var openOnRun by property(true)
         var followRunUrl by property(true)
+        var viewport by string("")
     }
 
     fun addHistory(url: String) {

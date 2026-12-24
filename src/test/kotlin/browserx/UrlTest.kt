@@ -23,4 +23,13 @@ class UrlTest {
         assertEquals("http://localhost:6140/", findLocalUrl("Serving HTTP on :: port 6140 (http://[::]:6140/) ..."))
         assertNull(findLocalUrl("Compiled successfully https://example.com"))
     }
+
+    @Test fun viewport() {
+        assertEquals(Viewport(1280, 800), Viewport.parse("1280x800"))
+        assertEquals(Viewport(1024, 768), Viewport.parse(" 1024 × 768 "))
+        assertEquals("1366x768", Viewport.parse("1366,768").toString())
+        assertNull(Viewport.parse("12x8"))
+        assertNull(Viewport.parse("wide"))
+        assertNull(Viewport.parse(""))
+    }
 }

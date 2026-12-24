@@ -10,7 +10,12 @@ import com.intellij.openapi.application.invokeLater
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.ui.InputValidator
+import com.intellij.openapi.ui.Messages
+import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.intellij.ui.JBColor
 import com.intellij.ui.JBSplitter
+import com.intellij.util.ui.JBUI
 import com.intellij.ui.SearchTextField
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.jcef.JBCefBrowser
@@ -72,7 +77,7 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
 
         cef.addLoadHandler(object : CefLoadHandlerAdapter() {
             override fun onLoadEnd(b: CefBrowser, f: CefFrame, status: Int) {
-                if (f.isMain) invokeLater { BrowserState.get(project).addHistory(b.url); owner.save() }
+                if (f.isMain) invokeLater { stage.applyZoom(); BrowserState.get(project).addHistory(b.url); owner.save() }
             }
             override fun onLoadError(b: CefBrowser, f: CefFrame, code: CefLoadHandler.ErrorCode, text: String?, failed: String) {
                 if (!f.isMain || code == CefLoadHandler.ErrorCode.ERR_ABORTED) return
@@ -100,6 +105,7 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
         })
         add(findBar, BorderLayout.SOUTH)
 
+        Viewport.parse(BrowserState.get(project).state.viewport)?.let(::setViewport)
         address.addActionListener { load(toUrl(address.text, BrowserState.get(project).state.searchUrl ?: "")) }
     }
 
@@ -124,6 +130,7 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
     }
 
     private fun zoom(delta: Double) {
+        if (viewport != null) return // ponytail: zoom is owned by the screen-size scale while it's on
         val c = browser.cefBrowser
         c.zoomLevel = if (delta == 0.0) 0.0 else c.zoomLevel + delta
     }
@@ -133,18 +140,77 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
         split.secondComponent = if (split.secondComponent === c) null else c
     }
 
-    // ponytail: fixed iPhone-ish width, add a device list if one size isn't enough
-    private val viewport = JPanel(java.awt.GridBagLayout())
-    private fun toggleMobile() {
-        val page = browser.component
-        if (page.parent === viewport) {
-            viewport.remove(page); page.preferredSize = null; split.firstComponent = page
-        } else {
-            page.preferredSize = java.awt.Dimension(390, 844)
-            viewport.add(page, java.awt.GridBagConstraints().apply { fill = java.awt.GridBagConstraints.VERTICAL; weighty = 1.0 })
-            split.firstComponent = viewport
+    /** Emulated screen; page area is scaled (via CEF zoom) so the whole screen fits the panel. */
+    private val stage = Stage()
+    var viewport: Viewport? = null
+        private set
+
+    fun setViewport(v: Viewport?) {
+        viewport = v
+        BrowserState.get(project).state.viewport = v?.toString() ?: ""
+        split.firstComponent = if (v == null) browser.component.also { stage.remove(it); browser.cefBrowser.zoomLevel = 0.0 } else stage.also { it.add(browser.component) }
+        split.revalidate(); stage.revalidate(); stage.repaint()
+    }
+
+    private fun pickViewport() {
+        val custom = "Custom…"
+        val off = "Fit panel (off)"
+        val items = listOf(off) + PRESETS.map { it.first } + custom
+        JBPopupFactory.getInstance().createPopupChooserBuilder(items)
+            .setTitle("Screen Size")
+            .setItemChosenCallback { pick ->
+                when (pick) {
+                    off -> setViewport(null)
+                    custom -> Messages.showInputDialog(project, "Width × height in CSS px, e.g. 1280x800", "Custom Screen Size", null,
+                        viewport?.toString() ?: "1280x800", object : InputValidator {
+                            override fun checkInput(t: String?) = Viewport.parse(t) != null
+                            override fun canClose(t: String?) = checkInput(t)
+                        })?.let { setViewport(Viewport.parse(it)) }
+                    else -> setViewport(PRESETS.first { it.first == pick }.second)
+                }
+            }.createPopup().showInCenterOf(this)
+    }
+
+    /** Dark dotted backdrop that centers the scaled "device" and keeps CEF zoom in sync with the scale. */
+    private inner class Stage : JPanel(null) {
+        var scale = 1.0; private set
+        init { background = JBColor(0xE9EBEF, 0x1B1D21) }
+
+        override fun doLayout() {
+            val v = viewport ?: return
+            val pad = JBUI.scale(14)
+            val labelH = JBUI.scale(18)
+            val w = (width - 2 * pad).coerceAtLeast(1); val h = (height - 2 * pad - labelH).coerceAtLeast(1)
+            // ponytail: never upscale; a 390px phone in a wide panel stays 100%
+            scale = minOf(w.toDouble() / v.w, h.toDouble() / v.h, 1.0)
+            val dw = (v.w * scale).toInt(); val dh = (v.h * scale).toInt()
+            browser.component.setBounds((width - dw) / 2, pad + labelH + (h - dh) / 2, dw, dh)
+            applyZoom()
         }
-        split.revalidate()
+
+        fun applyZoom() {
+            if (viewport != null) browser.cefBrowser.zoomLevel = Math.log(scale) / Math.log(1.2)
+        }
+
+        override fun paintComponent(g: java.awt.Graphics) {
+            super.paintComponent(g)
+            val g2 = g as java.awt.Graphics2D
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            g2.color = JBColor(0xD3D6DC, 0x2A2D33)
+            val step = JBUI.scale(12)
+            for (x in 0 until width step step) for (y in 0 until height step step) g2.fillRect(x, y, 1, 1)
+            val v = viewport ?: return
+            val r = browser.component.bounds
+            // device bezel
+            g2.color = JBColor(0x2B2D30, 0x0E0F11)
+            val b = JBUI.scale(6)
+            g2.fillRoundRect(r.x - b, r.y - b, r.width + 2 * b, r.height + 2 * b, JBUI.scale(14), JBUI.scale(14))
+            // size badge
+            g2.font = JBUI.Fonts.smallFont()
+            g2.color = JBColor(0x6F737A, 0x8C9099)
+            val text = "${v.w} × ${v.h}  ·  ${(scale * 100).toInt()}%"
+            g2.drawString(text, r.x + r.width / 2 - g2.fontMetrics.stringWidth(text) / 2, r.y - b - JBUI.scale(5))
+        }
     }
 
     private fun act(text: String, icon: Icon, run: () -> Unit) = object : DumbAwareAction(text, null, icon) {
@@ -164,7 +230,8 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
             act("Reset Zoom", AllIcons.General.ActualZoom) { zoom(0.0) },
             act("Zoom In", AllIcons.General.ZoomIn) { zoom(0.5) },
             act("Find in Page", AllIcons.Actions.Find) { showFind() },
-            act("Mobile Viewport", AllIcons.General.LayoutPreviewOnly) { toggleMobile() },
+            act("Screen Size…", AllIcons.General.LayoutPreviewOnly) { pickViewport() },
+            act("Rotate Screen", AllIcons.Diff.MagicResolve) { viewport?.let { setViewport(Viewport(it.h, it.w)) } },
             act("Console", AllIcons.Debugger.Console) { toggleBottom(console.component) },
             act("DevTools", AllIcons.Toolwindows.ToolWindowDebugger) { browser.openDevtools() },
             act("Open in System Browser", AllIcons.Ide.External_link_arrow) { com.intellij.ide.BrowserUtil.browse(url) },

@@ -20,3 +20,24 @@ fun toUrl(input: String, searchUrl: String): String {
 /** First local dev-server URL in a process output line; 0.0.0.0 / [::] rewritten to localhost. */
 fun findLocalUrl(line: String): String? =
     LOCAL_URL.find(ANSI.replace(line, ""))?.value?.trimEnd('.', ',')?.replace("0.0.0.0", "localhost")?.replace("[::]", "localhost")
+
+data class Viewport(val w: Int, val h: Int) {
+    override fun toString() = "${w}x$h"
+    companion object {
+        /** "1280x800", "1280 × 800", "1280,800" -> Viewport; null if junk or out of 100..8000. */
+        fun parse(s: String?): Viewport? {
+            val m = Regex("""^\s*(\d{3,4})\s*[x×X*, ]\s*(\d{3,4})\s*$""").find(s ?: return null) ?: return null
+            val (w, h) = m.destructured.toList().map { it.toInt() }
+            return if (w in 100..8000 && h in 100..8000) Viewport(w, h) else null
+        }
+    }
+}
+
+val PRESETS = listOf(
+    "POS 1024 × 768" to Viewport(1024, 768),
+    "POS 1280 × 800" to Viewport(1280, 800),
+    "POS 1366 × 768" to Viewport(1366, 768),
+    "Full HD 1920 × 1080" to Viewport(1920, 1080),
+    "Tablet 768 × 1024" to Viewport(768, 1024),
+    "Phone 390 × 844" to Viewport(390, 844),
+)
