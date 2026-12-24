@@ -44,6 +44,10 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
     private val findField = SearchTextField(false)
     private val findBar = JPanel(BorderLayout())
     private val alarm = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
+    // must be above init: init restores the saved screen size
+    private val stage = Stage()
+    var viewport: Viewport? = null
+        private set
 
     init {
         Disposer.register(this, browser)
@@ -141,9 +145,6 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
     }
 
     /** Emulated screen; page area is scaled (via CEF zoom) so the whole screen fits the panel. */
-    private val stage = Stage()
-    var viewport: Viewport? = null
-        private set
 
     fun setViewport(v: Viewport?) {
         viewport = v
