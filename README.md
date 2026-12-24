@@ -1,5 +1,7 @@
 # BrowserX
 
+*A browser that lives where you code.* Built by **Anand Tiwari**. Free and open source (MIT).
+
 IntelliJ plugin: embedded Chromium (JCEF) browser tool window for previewing local web apps.
 
 - Tabs: new / close / pin / reopen closed (Ctrl+Alt+Shift+T), `target=_blank` opens new tab, persisted per project

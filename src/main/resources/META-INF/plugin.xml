@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.github.anandmt.browserx</id>
     <name>BrowserX</name>
-    <vendor url="https://github.com/anandmt/browserx">anandmt</vendor>
+    <vendor url="https://github.com/anandmt/browserx">Anand Tiwari</vendor>
     <description><![CDATA[
     Embedded Chromium (JCEF) browser tool window for previewing local web apps:
     tabs (pin, close, reopen), per-project history, find in page, zoom, DevTools, console,
@@ -12,7 +12,7 @@
     <depends>com.intellij.modules.jcef</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow id="BrowserX" anchor="right" icon="AllIcons.General.Web"
+        <toolWindow id="BrowserX" anchor="right" icon="/icons/toolWindow.svg"
                     factoryClass="browserx.BrowserToolWindowFactory"/>
         <projectConfigurable parentId="tools" instance="browserx.BrowserSettings"
                              id="browserx.settings" displayName="BrowserX"/>
@@ -34,6 +34,8 @@
             <action id="BrowserX.Reopen" class="browserx.ReopenAction" text="Reopen Closed Tab">
                 <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift T"/>
             </action>
+            <separator/>
+            <action id="BrowserX.About" class="browserx.AboutAction" text="About BrowserX"/>
         </group>
     </actions>
 </idea-plugin>
