@@ -3,10 +3,53 @@
     <name>BrowserX</name>
     <vendor url="https://github.com/anandmt/browserx">Anand Tiwari</vendor>
     <description><![CDATA[
-    Embedded Chromium (JCEF) browser tool window for previewing local web apps:
-    tabs (pin, close, reopen), per-project history, find in page, zoom, DevTools, console,
-    reload on save / on a timer, and auto-open + follow the local URL printed by run configurations.
-    ]]></description>
+<h2>A browser that lives where you code.</h2>
+<p>Preview, reload and inspect your web app in an embedded Chromium panel, right next to your code.
+No more Alt-Tab.</p>
+
+<h3>&#9654; Run it, see it</h3>
+<ul>
+  <li>Start a run configuration and BrowserX opens by itself</li>
+  <li>Picks up the local URL your dev server prints (<code>http://localhost:6140</code>, <code>0.0.0.0</code>, <code>[::]</code>)</li>
+  <li>Keeps retrying while the server is still booting</li>
+</ul>
+
+<h3>&#9635; Any screen, no cropping</h3>
+<ul>
+  <li>Emulate Small display, Laptop, HD, Full HD, Tablet, Phone or any custom <code>W&times;H</code></li>
+  <li>The whole screen is scaled to fit the panel, with no horizontal scrolling</li>
+  <li>Rotate with one click; the size is remembered per project</li>
+</ul>
+
+<h3>&#8635; Save and it reloads</h3>
+<ul>
+  <li>Reloads on save; you choose the folder and file types</li>
+  <li>Optional refresh on a timer</li>
+</ul>
+
+<h3>&#9783; A real browser</h3>
+<ul>
+  <li>Tabs: pin, close, reopen closed; <code>target=_blank</code> opens a new tab</li>
+  <li>Address bar takes a URL or a search term</li>
+  <li>Find in page, zoom, DevTools, console panel, open in system browser</li>
+  <li>Tabs and history are saved per project</li>
+</ul>
+
+<p><b>Settings &rarr; Tools &rarr; BrowserX</b> &nbsp;&middot;&nbsp;
+<a href="https://github.com/anandmt/browserx">GitHub</a> &nbsp;&middot;&nbsp;
+<a href="https://github.com/anandmt/browserx/issues">Report an issue</a></p>
+<p><i>Designed &amp; built by Anand Tiwari. Free and open source (MIT).</i></p>
+]]></description>
+
+    <change-notes><![CDATA[
+<h3>0.1.0: first release</h3>
+<ul>
+  <li>Embedded Chromium tool window with tabs, history, find, zoom, DevTools, console</li>
+  <li>Screen-size emulation with scale-to-fit and rotate</li>
+  <li>Auto-open on run and follow the local URL</li>
+  <li>Reload on save and on a timer</li>
+</ul>
+]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.jcef</depends>
