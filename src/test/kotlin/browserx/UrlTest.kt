@@ -20,6 +20,7 @@ class UrlTest {
         assertEquals("http://localhost:6140/", findLocalUrl("  ➜  Local:   \u001B[36mhttp://localhost:\u001B[1m6140\u001B[22m/\u001B[39m"))
         assertEquals("http://localhost:8080", findLocalUrl("Server listening on http://0.0.0.0:8080."))
         assertEquals("http://127.0.0.1:5000", findLocalUrl("Running on http://127.0.0.1:5000"))
+        assertEquals("http://localhost:6140/", findLocalUrl("Serving HTTP on :: port 6140 (http://[::]:6140/) ..."))
         assertNull(findLocalUrl("Compiled successfully https://example.com"))
     }
 }
