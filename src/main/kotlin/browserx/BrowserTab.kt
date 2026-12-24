@@ -128,8 +128,23 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
         c.zoomLevel = if (delta == 0.0) 0.0 else c.zoomLevel + delta
     }
 
-    private fun toggleConsole() {
-        split.secondComponent = if (split.secondComponent == null) console.component else null
+    /** Bottom pane toggles the console. */
+    private fun toggleBottom(c: JComponent) {
+        split.secondComponent = if (split.secondComponent === c) null else c
+    }
+
+    // ponytail: fixed iPhone-ish width, add a device list if one size isn't enough
+    private val viewport = JPanel(java.awt.GridBagLayout())
+    private fun toggleMobile() {
+        val page = browser.component
+        if (page.parent === viewport) {
+            viewport.remove(page); page.preferredSize = null; split.firstComponent = page
+        } else {
+            page.preferredSize = java.awt.Dimension(390, 844)
+            viewport.add(page, java.awt.GridBagConstraints().apply { fill = java.awt.GridBagConstraints.VERTICAL; weighty = 1.0 })
+            split.firstComponent = viewport
+        }
+        split.revalidate()
     }
 
     private fun act(text: String, icon: Icon, run: () -> Unit) = object : DumbAwareAction(text, null, icon) {
@@ -149,8 +164,10 @@ class BrowserTab(private val project: Project, private val owner: BrowserPanel, 
             act("Reset Zoom", AllIcons.General.ActualZoom) { zoom(0.0) },
             act("Zoom In", AllIcons.General.ZoomIn) { zoom(0.5) },
             act("Find in Page", AllIcons.Actions.Find) { showFind() },
-            act("Console", AllIcons.Debugger.Console) { toggleConsole() },
+            act("Mobile Viewport", AllIcons.General.LayoutPreviewOnly) { toggleMobile() },
+            act("Console", AllIcons.Debugger.Console) { toggleBottom(console.component) },
             act("DevTools", AllIcons.Toolwindows.ToolWindowDebugger) { browser.openDevtools() },
+            act("Open in System Browser", AllIcons.Ide.External_link_arrow) { com.intellij.ide.BrowserUtil.browse(url) },
             act("New Tab", AllIcons.General.Add) { owner.openTab(BrowserState.get(project).state.homeUrl ?: "about:blank", select = true) },
             act("Reopen Closed Tab", AllIcons.Actions.Rollback) { owner.reopenClosed() },
         )
